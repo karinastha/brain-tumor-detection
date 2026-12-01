@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+*.env
+!.env.example
+kaggle.json
+.kaggle/
+*.pem
+*.key
+
+# Datasets (never commit medical images)
+data/raw/*
+data/processed/*
+data/splits/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/splits/.gitkeep
+
+# Trained models and generated artifacts
+artifacts/models/*
+artifacts/metrics/*
+artifacts/plots/*
+artifacts/reports/*
+artifacts/tuning/*
+!artifacts/*/.gitkeep
+*.keras
+*.h5
+*.weights.h5
+
+# Experiment tracking
+mlruns/
+mlflow.db
+
+# Notebooks, logs, OS and editor files
+.ipynb_checkpoints/
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

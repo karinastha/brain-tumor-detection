@@ -1,0 +1,129 @@
+# Central configuration. Paths are relative to the project root.
+# Any value can be overridden with environment variables of the form
+# BTD__<SECTION>__<KEY>=value (for example BTD__TRAINING__EPOCHS=5).
+
+project:
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  splits_dir: data/splits
+  models_dir: artifacts/models
+  metrics_dir: artifacts/metrics
+  plots_dir: artifacts/plots
+  reports_dir: artifacts/reports
+  mlruns_dir: mlruns
+
+data:
+  dataset_name: brain-mri-images-for-brain-tumor-detection
+  kaggle_owner: navoneel
+  kaggle_slug: brain-mri-images-for-brain-tumor-detection
+  # Name of the folder inside the archive that holds one sub-folder per class.
+  dataset_folder: brain_tumor_dataset
+  # label order defines the integer encoding; the last class is the positive class.
+  class_names: ["no", "yes"]
+  positive_class: "yes"
+  allowed_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"]
+  min_image_side: 32
+  # Hamming distance (out of 64 bits) between dHashes below which images are near-duplicates.
+  near_duplicate_hamming: 6
+  # Candidates are confirmed by correlation of 64x64 grayscale thumbnails (a dHash match alone
+  # also fires on visually similar but different slices).
+  near_duplicate_min_correlation: 0.95
+
+preprocessing:
+  image_size: 224
+  # Pad the (cropped) image to a square with black before resizing, which preserves the
+  # aspect ratio instead of stretching wide or tall scans.
+  pad_to_square: true
+  # Extreme-point crop (contour based) from the reference notebook.
+  crop:
+    enabled: true
+    blur_kernel: 5
+    threshold: 45
+    morph_iterations: 2
+    add_pixels: 0
+    # The crop is rejected (full image kept) if the detected region is smaller than this
+    # fraction of the image area.
+    min_area_ratio: 0.2
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+augmentation:
+  # Applied to the training split only.
+  horizontal_flip: true
+  rotation_factor: 0.04      # fraction of 2*pi (about +-14 degrees)
+  translation_factor: 0.08
+  zoom_factor: 0.1
+  brightness_factor: 0.15
+  contrast_factor: 0.15
+
+cnn:
+  filters: [32, 64, 128, 128]
+  kernel_size: 3
+  dense_units: 64
+  dropout: 0.4
+  spatial_dropout: 0.1
+  l2: 0.0001
+
+vgg16:
+  # "imagenet" downloads the official Keras weights; use null for random initialisation.
+  weights: imagenet
+  dropout: 0.5
+  dense_units: 128
+  # Number of layers (counted from the end of the VGG16 backbone) unfrozen in stage 2.
+  # 4 layers = block5 (conv, conv, conv, pool).
+  finetune_layers: 4
+
+training:
+  batch_size: 16
+  epochs: 40
+  learning_rate: 0.001
+  optimizer: adam
+  early_stopping_patience: 8
+  reduce_lr_patience: 3
+  reduce_lr_factor: 0.5
+  min_learning_rate: 0.000001
+  monitor: val_loss
+  use_class_weights: true
+  shuffle_buffer: 512
+  stage1_epochs: 25
+  stage2_epochs: 25
+  stage2_learning_rate: 0.00001
+  # Classification threshold selection on the validation split only.
+  # youden | f2 | fixed
+  threshold_strategy: youden
+  fixed_threshold: 0.5
+  smoke_epochs: 1
+  smoke_samples: 32
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+
+tuning:
+  # Random search budget (number of trials) and search space.
+  n_trials: 8
+  search_space:
+    learning_rate: [0.0003, 0.001, 0.003]
+    batch_size: [8, 16, 32]
+    dropout: [0.3, 0.4, 0.5]
+
+gradcam:
+  # null -> last Conv2D layer is found automatically.
+  cnn_layer: null
+  vgg16_layer: block5_conv3
+  alpha: 0.4
+
+mlflow:
+  enabled: true
+  experiment_name: brain-tumor-detection
+
+app:
+  max_upload_mb: 8
+  allowed_extensions: [".jpg", ".jpeg", ".png"]
+  max_image_side: 8000

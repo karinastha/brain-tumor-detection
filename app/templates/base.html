@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Brain Tumor MRI Classifier{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="{{ url_for('main.index') }}">Brain Tumor MRI Classifier</a>
+      <nav>
+        <a href="{{ url_for('main.index') }}">Classify</a>
+        <a href="{{ url_for('main.models_page') }}">Models</a>
+      </nav>
+    </div>
+  </header>
+  <div class="disclaimer" role="note">
+    <div class="container"><strong>Research &amp; education only.</strong> {{ disclaimer }}</div>
+  </div>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container footer">
+    <p>Predictions are uncalibrated model outputs. Grad-CAM shows influential regions, not tumor boundaries.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

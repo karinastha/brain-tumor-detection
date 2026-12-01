@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro">
+  <h1>Classify a brain MRI slice</h1>
+  <p>Upload an MRI image to see whether the model detects a tumor, along with a Grad-CAM heatmap of the
+  regions that influenced the score.</p>
+</section>
+
+{% if not models %}
+<div class="card warning">
+  <h2>No trained models found</h2>
+  <p>Train at least one model first, for example <code>python scripts/train.py --model cnn</code>, then reload this page.</p>
+</div>
+{% else %}
+<div class="grid">
+  <form id="predict-form" class="card" enctype="multipart/form-data" novalidate>
+    <h2>1. Upload</h2>
+    <label class="dropzone" for="file">
+      <input type="file" id="file" name="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+      <span id="file-label">Choose a JPEG or PNG (max {{ max_mb }} MB)</span>
+    </label>
+    <p class="hint">Allowed: {{ extensions }}. The image is processed in memory and is not stored.</p>
+    <img id="preview" class="preview hidden" alt="Selected MRI preview">
+
+    <h2>2. Options</h2>
+    <label for="model">Model</label>
+    <select id="model" name="model">
+      {% for m in models %}<option value="{{ m }}" {% if m == default_model %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+    <label class="checkbox"><input type="checkbox" id="explain" name="explain" checked> Show Grad-CAM heatmap</label>
+    <button type="submit" id="submit" class="primary">Classify</button>
+    <p id="error" class="error hidden" role="alert"></p>
+  </form>
+
+  <section id="result" class="card hidden" aria-live="polite">
+    <h2>Result</h2>
+    <div id="verdict" class="verdict"></div>
+    <div class="scorebar" aria-label="Model score">
+      <div class="scorebar-fill" id="score-fill"></div>
+      <div class="scorebar-threshold" id="score-threshold"></div>
+    </div>
+    <p id="score-text" class="hint"></p>
+    <div id="cam" class="cam hidden">
+      <figure><img id="cam-input" alt="Preprocessed input"><figcaption>Preprocessed input</figcaption></figure>
+      <figure><img id="cam-overlay" alt="Grad-CAM overlay"><figcaption>Grad-CAM overlay</figcaption></figure>
+    </div>
+    <p id="cam-note" class="hint hidden"></p>
+    <p id="meta" class="hint"></p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>window.BTD_MAX_BYTES = {{ max_mb }} * 1024 * 1024;</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}
